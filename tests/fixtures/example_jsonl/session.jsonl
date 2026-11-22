@@ -1,0 +1,6 @@
+{"kind": "prompt", "ts": "2026-01-07T10:00:00Z"}
+{"kind": "turn", "ts": "2026-01-07T10:00:04Z", "id": "r1", "model": "acme-large", "in": 100, "out": 250, "cache_read": 0, "cache_write": 30000}
+{"kind": "turn", "ts": "2026-01-07T10:00:04Z", "id": "r1", "model": "acme-large", "in": 100, "out": 250, "cache_read": 0, "cache_write": 30000}
+{"kind": "prompt", "ts": "2026-01-07T10:02:00Z"}
+{"kind": "turn", "ts": "2026-01-07T10:02:05Z", "id": "r2", "model": "acme-large", "in": 80, "out": 400, "cache_read": 30000, "cache_write": 2000}
+{"kind": "compaction", "ts": "2026-01-07T10:30:00Z"}

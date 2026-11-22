@@ -1,0 +1,2 @@
+{"type":"user","uuid":"u1","sessionId":"sess-5m","cwd":"/home/dev/acme-app","timestamp":"2026-01-06T09:00:00Z","message":{"role":"user","content":"hello"}}
+{"type":"assistant","uuid":"a1","requestId":"req_1","sessionId":"sess-5m","cwd":"/home/dev/acme-app","timestamp":"2026-01-06T09:00:03.123456Z","message":{"id":"msg_1","model":"claude-sonnet-demo","usage":{"input_tokens":12,"output_tokens":80,"cache_read_input_tokens":0,"cache_creation_input_tokens":9000,"cache_creation":{"ephemeral_1h_input_tokens":0,"ephemeral_5m_input_tokens":9000}}}}

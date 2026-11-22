@@ -1,0 +1,23 @@
+# Changelog
+
+All notable changes are listed here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/).
+
+## [0.1.0] - 2026-11-23
+
+First public release.
+
+### Added
+- Layered design: source adapters → vendor-neutral core → frontends.
+- Claude Code source adapter: incremental JSONL reader (de-duplication,
+  compaction markers, human prompts, 5-minute/1-hour cache tiers), status-line
+  payload mapping, and model profile (context window, cache TTL, cache pricing).
+- Core metrics: warm/cold prompt cache with time left, context use and growth,
+  prompts to auto-compaction, cold restarts, cache-hit share, cost and burn rate.
+- Hints in priority order, with thresholds configurable in a JSON file.
+- Frontends: terminal status line (fits narrow panes), `detail --json`, a herdr
+  panel, and a habits `report` across sessions.
+- `backfill` to build history from past logs, `demo` with synthetic sessions.
+- Example adapter for an invented log format, and an adapter-writing guide.
+- Offline test suite on synthetic fixtures; CI on Python 3.9–3.13.

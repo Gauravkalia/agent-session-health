@@ -1,0 +1,1 @@
+{"type":"assistant","uuid":"sa1","requestId":"req_sa1","sessionId":"sess-basic","timestamp":"2026-01-05T09:00:20.000Z","message":{"id":"msg_sa1","model":"claude-haiku-demo","usage":{"input_tokens":100,"output_tokens":100,"cache_read_input_tokens":0,"cache_creation_input_tokens":3000}}}
