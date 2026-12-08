@@ -73,7 +73,7 @@ def add_steps(db, steps, start=0):
     db.commit()
 
 
-class AntigravityTests(TempHome):
+class _Base(TempHome):
     def setUp(self):
         super().setUp()
         self.root = os.path.join(self.home, "conversations")
@@ -87,6 +87,8 @@ class AntigravityTests(TempHome):
         make_db(path, steps, workspace)
         return path
 
+
+class AntigravityTests(_Base):
     def test_reads_prompts_replies_and_compaction(self):
         path = self.db("conv-a", [prompt(0), reply(0.2, 3000, 7000), tool(0.3), reply(0.5, 500, 10_000),
                                   prompt(5), reply(5.2, 800, 11_000), compaction(6), reply(6.5, 4000, 0)])
@@ -142,6 +144,8 @@ class AntigravityTests(TempHome):
 
     def test_herdr_maps_antigravity_panes(self):
         self.db("conv-e", [prompt(0), reply(0.2, 100, 0)])
+        real, herdr._foreground_pid = herdr._foreground_pid, lambda terminal: None   # no live herdr in tests
+        self.addCleanup(setattr, herdr, "_foreground_pid", real)
         found = herdr.resolve(self.home, {"t": "t9", "app": "antigravity", "cwd": "/home/dev/acme-app"}, get_source)
         self.assertEqual((found[1].session_id, found[2]), ("conv-e", "newest-in-folder"))
 
@@ -150,3 +154,35 @@ class AntigravityTests(TempHome):
         res = self.src.read(SessionRef("antigravity", "conv-f", path), 0, {}, 0)
         self.assertEqual([type(e) for e in res.events][-1], Prompt)
         self.assertNotIn(Compaction, [type(e) for e in res.events])
+
+
+class AntigravityProcessTests(_Base):
+    def log(self, name, pid, ids):
+        folder = os.path.join(self.home, "log")
+        os.makedirs(folder, exist_ok=True)
+        with open(os.path.join(folder, name), "w") as f:
+            f.write("I1208 10:34:47.745242 25 server.go:3071] Starting language server process with pid %d\n" % pid)
+            for sid in ids:
+                f.write("I1208 10:35:00.000000 30 cascade.go:1] working on %s\n" % sid)
+
+    def test_for_process_picks_the_last_conversation_its_log_names(self):
+        a = "11111111-1111-4111-8111-111111111111"
+        b = "22222222-2222-4222-8222-222222222222"
+        helper = "33333333-3333-4333-8333-333333333333"
+        self.db(a, [prompt(0), reply(0.2, 100, 0)])
+        self.db(b, [prompt(0), reply(0.2, 100, 0)])
+        self.db(helper, [tool(0), reply(0.2, 100, 0)])
+        self.log("cli-20261208_100000.log", 4242, [a, b, a, helper, "44444444-4444-4444-8444-444444444444"])
+        self.log("cli-20261208_110000.log", 5151, [b])
+        self.assertEqual(self.src.for_process(4242).session_id, a)
+        self.assertEqual(self.src.for_process(5151).session_id, b)
+        self.assertIsNone(self.src.for_process(9999))
+
+    def test_reused_pid_uses_the_newest_log(self):
+        a = "11111111-1111-4111-8111-111111111111"
+        b = "22222222-2222-4222-8222-222222222222"
+        self.db(a, [prompt(0)])
+        self.db(b, [prompt(0)])
+        self.log("cli-20261201_100000.log", 4242, [a])
+        self.log("cli-20261208_100000.log", 4242, [b])
+        self.assertEqual(self.src.for_process(4242).session_id, b)
