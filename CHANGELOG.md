@@ -4,6 +4,17 @@ All notable changes are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Antigravity CLI (`agy`) source adapter: reads its per-conversation SQLite
+  databases read-only (immutable when Antigravity isn't running), with typed
+  prompts, model replies (uncached and cached input, output) and compactions.
+  Context window 1,048,576; cost, cache writes and auto-compaction point are
+  left unknown because Antigravity doesn't record them.
+- The herdr panel shows Antigravity panes (herdr app `antigravity`), matched to
+  the newest conversation in the pane's folder.
+
 ## [0.1.0] - 2026-11-23
 
 First public release.

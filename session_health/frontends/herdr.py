@@ -20,7 +20,7 @@ from session_health.events import SessionRef
 from session_health.state import atomic_write, read_json
 
 #: herdr's agent ``app`` name -> source adapter name.
-APP_TO_SOURCE = {"claude-code": "claude-code"}
+APP_TO_SOURCE = {"claude-code": "claude-code", "antigravity": "antigravity"}
 
 
 def _safe(terminal: str) -> str:

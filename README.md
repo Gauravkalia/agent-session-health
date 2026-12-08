@@ -110,6 +110,7 @@ Each refresh parses only the lines appended since the last one, so a 50 MB log c
 | ![Claude Code](https://img.shields.io/badge/Claude%20Code-source%20%2B%20status%20line-D97757?logo=claude&logoColor=white) | Source adapter, status line | Supported (reference adapter, tested against Claude Code 2.1.x log format) |
 | ![herdr](https://img.shields.io/badge/herdr-panel-555) <!-- herdr logo placeholder: add herdr's official logo only with written permission from its maintainers --> | Frontend panel | Supported (herdr desktop app 0.1.x mod API) |
 | Any UI | `detail --json` | Stable fields, versioned by `metrics_version` |
+| Antigravity CLI (`agy`) | Source adapter, herdr panel | Supported: context, growth, cache-hit share, compactions. No status line (Antigravity has no status-line hook) and no cost (not recorded). Panes are matched to the newest conversation in their folder. Try `session-health detail --source antigravity`. |
 | Other agents (Codex, Gemini CLI, opencode, …) | Source adapter | **Not yet.** Their log formats differ. See [writing an adapter](docs/writing-an-adapter.md). |
 
 *Claude and Claude Code are trademarks of Anthropic, PBC. herdr is a separate open-source project. This project is independent and is not affiliated with or endorsed by Anthropic or herdr.*

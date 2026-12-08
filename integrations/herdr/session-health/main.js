@@ -9,7 +9,7 @@ import { LAUNCHER, DEMO } from "./config.js";
 
 const REFRESH_MS = 3000;
 // herdr agent `app` names that have a session-health source adapter.
-const SUPPORTED_APPS = ["claude-code"];
+const SUPPORTED_APPS = ["claude-code", "antigravity"];
 const WARN_PCT = 0.5;   // keep in step with context_warn_pct / context_high_pct
 const HIGH_PCT = 0.7;
 const DEMO_AGENTS = [

@@ -7,6 +7,7 @@ import importlib
 #: name -> "module:Class". Add a line here to register a new adapter.
 REGISTRY = {
     "claude-code": "session_health.sources.claude_code:ClaudeCodeSource",
+    "antigravity": "session_health.sources.antigravity:AntigravitySource",
 }
 
 DEFAULT_SOURCE = "claude-code"
