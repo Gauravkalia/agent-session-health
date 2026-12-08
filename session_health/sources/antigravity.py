@@ -30,6 +30,7 @@ leaves those unknown and the core skips the hints that need them.
 from __future__ import annotations
 
 import os
+import re
 import sqlite3
 from urllib.parse import unquote, urlparse
 
@@ -49,6 +50,16 @@ DEFAULT_TTL = 300
 def conversations_root() -> str:
     return os.environ.get("SESSION_HEALTH_ANTIGRAVITY_DIR") or os.path.join(
         os.path.expanduser("~"), ".gemini", "antigravity-cli", "conversations")
+
+
+def logs_root() -> str:
+    return os.path.join(os.path.dirname(conversations_root()), "log")
+
+
+#: Each ``agy`` process writes ``log/cli-<time>.log``; its first lines name the pid.
+_PID_LINE = re.compile(rb"Starting language server process with pid (\d+)")
+_UUID = re.compile(rb"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+LOG_TAIL = 4 << 20
 
 
 class AntigravitySource(Source):
@@ -72,6 +83,39 @@ class AntigravitySource(Source):
                 with _open(path) as db:
                     if _workspace(db) == want and _has_prompt(db):
                         return SessionRef(self.name, _session_id(path), path, cwd)
+            except sqlite3.Error:
+                continue
+        return None
+
+    def for_process(self, pid: int, cwd: str | None = None):
+        """The conversation an ``agy`` process is working on, from its own log.
+
+        The log names the conversation ids it touches; the last one that is a
+        conversation database with a typed message is the live one.
+        """
+        log = _log_for_pid(logs_root(), pid)
+        if not log:
+            return None
+        try:
+            with open(log, "rb") as f:
+                size = f.seek(0, 2)
+                f.seek(max(0, size - LOG_TAIL))
+                ids = _UUID.findall(f.read())
+        except OSError:
+            return None
+        root, seen = conversations_root(), set()
+        for raw in reversed(ids):
+            sid = raw.decode()
+            if sid in seen:
+                continue
+            seen.add(sid)
+            path = os.path.join(root, sid + ".db")
+            if not os.path.exists(path):
+                continue
+            try:
+                with _open(path) as db:
+                    if _has_prompt(db):
+                        return SessionRef(self.name, sid, path, cwd or _workspace(db))
             except sqlite3.Error:
                 continue
         return None
@@ -129,6 +173,25 @@ def _open(path: str):
         return db
     except sqlite3.OperationalError:
         return sqlite3.connect(uri + "&immutable=1", uri=True)
+
+
+def _log_for_pid(root: str, pid: int):
+    """The newest log whose header names ``pid`` (pids are reused, so newest wins)."""
+    try:
+        names = sorted((n for n in os.listdir(root) if n.endswith(".log")), reverse=True)
+    except OSError:
+        return None
+    for name in names:
+        path = os.path.join(root, name)
+        try:
+            with open(path, "rb") as f:
+                head = f.read(4096)
+        except OSError:
+            continue
+        m = _PID_LINE.search(head)
+        if m and int(m.group(1)) == pid:
+            return path
+    return None
 
 
 def _databases(root: str) -> list:

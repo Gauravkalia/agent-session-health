@@ -12,8 +12,11 @@ All notable changes are listed here. The format follows
   prompts, model replies (uncached and cached input, output) and compactions.
   Context window 1,048,576; cost, cache writes and auto-compaction point are
   left unknown because Antigravity doesn't record them.
-- The herdr panel shows Antigravity panes (herdr app `antigravity`), matched to
-  the newest conversation in the pane's folder.
+- The herdr panel shows Antigravity panes. `agy` reports no `app` to herdr, so
+  the panel also knows agents by herdr's program key. Each pane is matched to
+  its own conversation through its process: the `agy` log that names the pane's
+  pid, and the last conversation that log mentions (newest in the folder when
+  that fails).
 
 ## [0.1.0] - 2026-11-23
 

@@ -10,6 +10,9 @@ import { LAUNCHER, DEMO } from "./config.js";
 const REFRESH_MS = 3000;
 // herdr agent `app` names that have a session-health source adapter.
 const SUPPORTED_APPS = ["claude-code", "antigravity"];
+// Agents that report no `app` (Antigravity's agy) are known by herdr's program key.
+const PROGRAM_TO_APP = { claude: "claude-code", antigravity: "antigravity" };
+const appOf = (a) => a.app || PROGRAM_TO_APP[a.program?.key] || null;
 const WARN_PCT = 0.5;   // keep in step with context_warn_pct / context_high_pct
 const HIGH_PCT = 0.7;
 const DEMO_AGENTS = [
@@ -50,7 +53,7 @@ export default class SessionHealth extends View {
   }
 
   supportedAgents() {
-    return DEMO ? DEMO_AGENTS : agents().filter((a) => SUPPORTED_APPS.includes(a.app));
+    return DEMO ? DEMO_AGENTS : agents().filter((a) => SUPPORTED_APPS.includes(appOf(a)));
   }
 
   refresh(cx) {
@@ -58,7 +61,7 @@ export default class SessionHealth extends View {
     if (!list.length) { this.data = {}; cx.notify(); return; }
     const cwd = {};
     for (const p of panes()) if (p.terminal) cwd[p.terminal] = p.cwd;
-    const targets = list.map((a) => ({ t: a.address, app: a.app, cwd: cwd[a.address] || null }));
+    const targets = list.map((a) => ({ t: a.address, app: appOf(a), cwd: cwd[a.address] || null }));
     const args = [...LAUNCHER.slice(1), "herdr", "--targets", JSON.stringify(targets), ...(DEMO ? ["--demo"] : [])];
     cx.spawn(async (cx) => {
       try {

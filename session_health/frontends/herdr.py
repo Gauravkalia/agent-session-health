@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import time
 
 from session_health.events import SessionRef
@@ -52,8 +53,23 @@ def resolve(home: str, target: dict, get_source):
         if isinstance(mapped, dict) and mapped.get("path") and mapped.get("source") == source_name:
             ref = SessionRef(source_name, mapped["session_id"], mapped["path"], mapped.get("cwd"))
             return source, ref, "status-line"
+    pid = _foreground_pid(terminal) if terminal and hasattr(source, "for_process") else None
+    if pid:
+        ref = source.for_process(pid, target.get("cwd"))
+        if ref:
+            return source, ref, "process"
     if target.get("cwd"):
         ref = source.for_folder(target["cwd"])
         if ref:
             return source, ref, "newest-in-folder"
     return None
+
+
+def _foreground_pid(terminal: str):
+    """The pid of the program running in a herdr terminal (``hc get``), or None."""
+    try:
+        out = subprocess.run(["hc", "get", terminal], capture_output=True, timeout=3, check=False).stdout
+        pid = (json.loads(out or b"{}").get("foreground") or {}).get("pid")
+    except (OSError, ValueError, subprocess.SubprocessError, AttributeError):
+        return None
+    return pid if isinstance(pid, int) and pid > 0 else None
